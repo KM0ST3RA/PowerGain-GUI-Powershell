@@ -2,32 +2,34 @@
 <#
 .SYNOPSIS Interface Windows PowerShell pour MP3Gain.
 .DESCRIPTION MP3Gain effectue les analyses et modifie les fichiers MP3 sans réencodage.
-.VERSION 0.7 - 2026-11
+.VERSION 0.15 - 2026-11
 #>
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName Microsoft.VisualBasic
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $global:MP3GainGUI_State=@{Language='en'; About=@{
-    fr="PowerGain-GUI`r`nInterface de réglage du gain des fichiers MP3.`r`n`r`nCréée avec l'aide ChatGPT par KM0ST3RA.`r`n`r`nVersion 0.7 - 2026-11"
-    en="PowerGain-GUI`r`nMP3 file gain adjustment interface.`r`n`r`nCreated with ChatGPT by KM0ST3RA.`r`n`r`nVersion 0.7 - 2026-11"
+    fr="PowerGain-GUI`r`nInterface de réglage du gain des fichiers MP3.`r`n`r`nCréée avec l'aide ChatGPT par KM0ST3RA.`r`n`r`nVersion 0.15 - 2026-11"
+    en="PowerGain-GUI`r`nMP3 file gain adjustment interface.`r`n`r`nCreated with ChatGPT by KM0ST3RA.`r`n`r`nVersion 0.15 - 2026-11"
 }; Texts=@{
     fr=@{
         Title='PowerGain-GUI - contrôle du volume MP3'; File='Fichier MP3'; Volume='Volume (dB)'; TrackGain='Gain piste (dB)'; AlbumGain='Gain album (dB)'; Peak='Amplitude max.'; Mp3Steps='Gain MP3 (pas)'; Clipping='Écrêtage'; State='État'
-        AddFiles='Ajouter des MP3...'; AddFolder='Ajouter un dossier...'; RemoveSelected='Retirer la sélection'; Clear='Tout effacer'; Target='Volume cible (dB) :'; PreventClipping='Éviter l''écrêtage'; AlbumByFolder='Un album par dossier'
-        AnalyzeTrack='Analyse piste'; AnalyzeAlbum='Analyse album'; ApplyTrack='Gain piste'; ApplyAlbum='Gain album'; Undo='Annuler le gain'; Constant='Gain constant...'; MaxAmplitude='Amplitude max.'; CheckTags='Vérifier les tags'; ChannelGain='Gain canal...'; DeleteTags='Supprimer tags'; RecalculateTags='Recalculer tags'; Advanced='Options avancées...'; EngineHelp='Aide MP3Gain'; About='À propos'; AboutTitle='À propos de PowerGain-GUI'
-        Log='Journal des opérations'; Ready='Prêt - les opérations de gain modifient les MP3 sans les réencoder.'; SelectMp3='Sélectionner mp3gain.exe'; Mp3Filter='MP3Gain (mp3gain.exe)|mp3gain.exe|Programmes (*.exe)|*.exe'
+        FileGroup='Fichiers'; OptionsGroup='Options'; AnalysisGroup='Analyses'; GainGroup='Gains et tags'; ToolsGroup='Outils'
+        AddFiles='Ajouter MP3...'; AddFolder='Ajouter dossier...'; RemoveSelected='Retirer sélection'; Clear='Tout effacer'; Target='Cible (dB) :'; PreventClipping='Éviter l''écrêtage'; AlbumByFolder='Un album par dossier'
+        AnalyzeTrack='Analyse piste'; AnalyzeAlbum='Analyse album'; AnalyzeAllAlbum='Analyse liste'; AnalyzeAllAlbumHelp='Analyse tous les fichiers chargés comme un seul album, sans tenir compte de la sélection.'; ApplyTrack='Gain piste'; ApplyAlbum='Gain album'; ApplyAllTracks='Gain piste (liste)'; ApplyAllTracksHelp='Applique le gain piste individuellement à tous les fichiers chargés, avec le volume cible, sans tenir compte de la sélection.'; ResizeFileList='Faites glisser cette barre pour redimensionner la liste des fichiers.'; Undo='Annuler gain'; Constant='Gain constant...'; MaxAmplitude='Amplitude max.'; CheckTags='Vérifier tags'; ChannelGain='Gain canal...'; DeleteTags='Supprimer tags'; RecalculateTags='Recalculer tags'; Advanced='Options...'; EngineHelp='Aide MP3Gain'; About='À propos'; AboutTitle='À propos de PowerGain-GUI'
+        Log='Journal des opérations'; LoadedFileCount='Fichiers chargés dans la liste : {0}'; Ready='Prêt - les opérations de gain modifient les MP3 sans les réencoder.'; SelectMp3='Sélectionner mp3gain.exe'; Mp3Filter='MP3Gain (mp3gain.exe)|mp3gain.exe|Programmes (*.exe)|*.exe'
         AddFilesTitle='Ajouter des fichiers MP3'; FileFilter='Fichiers MP3 (*.mp3)|*.mp3'; ChooseFolder='Choisir un dossier contenant des fichiers MP3'; Language='Langue';
-        AddFirst='Ajoutez au moins un fichier MP3.'; Confirm='Cette opération va modifier les MP3 listés. Continuer ?'; ConfirmTitle='Confirmer la modification'; ConstantPrompt='Gain à appliquer en dB (arrondi au pas MP3 le plus proche, environ 1,5 dB) :'; AdvancedTitle='Options MP3Gain'; PreserveTimestamp='Préserver la date du fichier (-p)'; QuietMode='Mode silencieux (-q)'; QuietNote='Le mode silencieux masque certains détails; le niveau de précision de la progression varie selon l''opération.'; AssumeMpeg2='Forcer MPEG 2 Layer III (-f)'; WrapGain='Autoriser le bouclage du gain (-w)'; WrapWarning='Attention : le bouclage peut produire de très grands changements de gain.'; ExtraDb='Correction dB après le volume cible (-d) :'; ExtraSteps='Correction supplémentaire en pas MP3 (-m) :'; TagFormat='Format des tags de gain'; ApeTag='APE (par défaut)'; Id3Tag='ID3v2'; TempModeInfo='Les gains utilisent des fichiers temporaires (-t) pour permettre l''annulation; prévoir de l''espace disque.'; Save='Enregistrer'; Apply='Appliquer'; ChannelLabel='Canal :'; LeftChannel='Gauche (0)'; RightChannel='Droite (1)'; ChannelDialogTitle='Gain d''un canal'; ChannelGainLabel='Gain à appliquer en dB (arrondi au pas MP3 le plus proche) :'; ChannelGainNote='Fonctionne avec les MP3 stéréo, pas le Joint Stereo. Le gain est direct et ne passe pas par l''analyse ni la prévention d''écrêtage.'; SettingsSaved='Options enregistrées.'; Pending='En attente'; InProgress='En cours'; Done='Terminé'; Cancel='Annuler'; Cancelling='Annulation en cours...'; Cancelled='Opération annulée.'; CancelledFile='Annulé'; RecoveredTemp='Fichier temporaire restauré'; TempLeft='Fichier temporaire conservé'; ProgressText='{0} — fichier {1}/{2} : {3} ({4} %)'; Waiting='Veuillez attendre la fin de l''opération avant de fermer.'; EngineDetected='MP3Gain détecté'; EngineNotFound='mp3gain.exe introuvable (dossier du script ou PATH).'; EngineReady='MP3Gain prêt — version {0}'; VersionUnknown='version inconnue'; Yes='Oui'; No='Non'; ErrorCode='Erreur (code {0})'; EngineMissing='mp3gain.exe introuvable.'; LanguageLabel='Langue';
+        AddFirst='Ajoutez au moins un fichier MP3.'; Confirm='Cette opération va modifier les MP3 listés. Continuer ?'; ConfirmTitle='Confirmer la modification'; ConstantPrompt='Gain à appliquer en dB (arrondi au pas MP3 le plus proche, environ 1,5 dB) :'; AdvancedTitle='Options MP3Gain'; PreserveTimestamp='Préserver la date du fichier (-p)'; QuietMode='Mode silencieux (-q)'; QuietNote='Le mode silencieux masque certains détails; le niveau de précision de la progression varie selon l''opération.'; AssumeMpeg2='Forcer MPEG 2 Layer III (-f)'; WrapGain='Autoriser le bouclage du gain (-w)'; WrapWarning='Attention : le bouclage peut produire de très grands changements de gain.'; ExtraDb='Correction dB après le volume cible (-d) :'; ExtraSteps='Correction supplémentaire en pas MP3 (-m) :'; TagFormat='Format des tags de gain'; ApeTag='APE (par défaut)'; Id3Tag='ID3v2'; TempModeInfo='Les gains utilisent des fichiers temporaires (-t) pour permettre l''annulation; prévoir de l''espace disque.'; Save='Enregistrer'; Apply='Appliquer'; ChannelLabel='Canal :'; LeftChannel='Gauche (0)'; RightChannel='Droite (1)'; ChannelDialogTitle='Gain d''un canal'; ChannelGainLabel='Gain à appliquer en dB (arrondi au pas MP3 le plus proche) :'; ChannelGainNote='Fonctionne avec les MP3 stéréo, pas le Joint Stereo. Le gain est direct et ne passe pas par l''analyse ni la prévention d''écrêtage.'; SettingsSaved='Options enregistrées.'; Pending='En attente'; InProgress='En cours'; Done='Terminé'; Cancel='Annuler'; Cancelling='Annulation en cours...'; Cancelled='Opération annulée.'; CancelledFile='Annulé'; RecoveredTemp='Fichier temporaire restauré'; TempLeft='Fichier temporaire conservé'; ProgressText='{0} — fichier {1}/{2} : {3} — {4}{5}'; ProgressPercent=' ({0} %)'; PhaseProcessing='Traitement'; PhaseAnalyzing='Analyse en cours'; PhaseApplying='Application du gain'; PhaseTags='Mise à jour des tags'; PhaseNoChange='Aucun changement audio'; Waiting='Veuillez attendre la fin de l''opération avant de fermer.'; EngineDetected='MP3Gain détecté'; EngineNotFound='mp3gain.exe introuvable (dossier du script ou PATH).'; EngineReady='MP3Gain prêt — version {0}'; VersionUnknown='version inconnue'; Yes='Oui'; No='Non'; ErrorCode='Erreur (code {0})'; EngineMissing='mp3gain.exe introuvable.'; LanguageLabel='Langue'; UnicodePathUnsupported='MP3Gain ne peut pas traiter ce chemin Unicode en sécurité : impossible de créer une copie temporaire avec un chemin compatible. Aucun fichier n''a été modifié : {0}';
         Executing='Exécution de MP3Gain :'; NoOutput='Aucun détail renvoyé par MP3Gain.'; Messages='Messages'; Complete='Opération terminée. Consultez le journal pour le détail.'; FailedCode='MP3Gain a renvoyé le code {0}. Consultez le journal.'; LaunchFailed='Échec du lancement de MP3Gain.'; Error='Erreur';
     }
     en=@{
         Title='PowerGain-GUI - MP3 volume control'; File='MP3 file'; Volume='Volume (dB)'; TrackGain='Track gain (dB)'; AlbumGain='Album gain (dB)'; Peak='Max amplitude'; Mp3Steps='MP3 gain (steps)'; Clipping='Clipping'; State='Status'
-        AddFiles='Add MP3 files...'; AddFolder='Add folder...'; RemoveSelected='Remove selected'; Clear='Clear all'; Target='Target volume (dB):'; PreventClipping='Prevent clipping'; AlbumByFolder='One album per folder'
-        AnalyzeTrack='Track analysis'; AnalyzeAlbum='Album analysis'; ApplyTrack='Track gain'; ApplyAlbum='Album gain'; Undo='Undo gain'; Constant='Constant gain...'; MaxAmplitude='Max amplitude'; CheckTags='Check tags'; ChannelGain='Channel gain...'; DeleteTags='Delete tags'; RecalculateTags='Recalculate tags'; Advanced='Advanced options...'; EngineHelp='MP3Gain help'; About='About'; AboutTitle='About PowerGain-GUI'
-        Log='Operation log'; Ready='Ready - gain changes adjust MP3 files without re-encoding.'; SelectMp3='Select mp3gain.exe'; Mp3Filter='MP3Gain (mp3gain.exe)|mp3gain.exe|Programs (*.exe)|*.exe'
+        FileGroup='File list'; OptionsGroup='Options'; AnalysisGroup='Analysis'; GainGroup='Gain and tags'; ToolsGroup='Tools'
+        AddFiles='Add MP3 files...'; AddFolder='Add folder...'; RemoveSelected='Remove selected'; Clear='Clear all'; Target='Target (dB):'; PreventClipping='Prevent clipping'; AlbumByFolder='One album per folder'
+        AnalyzeTrack='Track analysis'; AnalyzeAlbum='Album analysis'; AnalyzeAllAlbum='Analyze list'; AnalyzeAllAlbumHelp='Analyze every loaded file as one album, regardless of the current selection.'; ApplyTrack='Track gain'; ApplyAlbum='Album gain'; ApplyAllTracks='Track gain (all)'; ApplyAllTracksHelp='Apply track gain individually to every loaded file using the target volume, regardless of the current selection.'; ResizeFileList='Drag this bar to resize the file list.'; Undo='Undo gain'; Constant='Constant gain...'; MaxAmplitude='Max amplitude'; CheckTags='Check tags'; ChannelGain='Channel gain...'; DeleteTags='Delete tags'; RecalculateTags='Recalculate tags'; Advanced='Advanced...'; EngineHelp='MP3Gain help'; About='About'; AboutTitle='About PowerGain-GUI'
+        Log='Operation log'; LoadedFileCount='Files currently loaded: {0}'; Ready='Ready - gain changes adjust MP3 files without re-encoding.'; SelectMp3='Select mp3gain.exe'; Mp3Filter='MP3Gain (mp3gain.exe)|mp3gain.exe|Programs (*.exe)|*.exe'
         AddFilesTitle='Add MP3 files'; FileFilter='MP3 files (*.mp3)|*.mp3'; ChooseFolder='Choose a folder containing MP3 files'; Language='Language';
-        AddFirst='Add at least one MP3 file.'; Confirm='This operation will modify the listed MP3 files. Continue?'; ConfirmTitle='Confirm changes'; ConstantPrompt='Gain to apply in dB (rounded to the nearest MP3 step, about 1.5 dB):'; AdvancedTitle='MP3Gain options'; PreserveTimestamp='Preserve file timestamp (-p)'; QuietMode='Quiet mode (-q)'; QuietNote='Quiet mode hides some details; progress detail varies by operation.'; AssumeMpeg2='Assume MPEG 2 Layer III (-f)'; WrapGain='Allow gain wrapping (-w)'; WrapWarning='Warning: wrapping can produce very large gain changes.'; ExtraDb='dB adjustment after target volume (-d):'; ExtraSteps='Additional MP3 step adjustment (-m):'; TagFormat='Gain tag format'; ApeTag='APE (default)'; Id3Tag='ID3v2'; TempModeInfo='Gain changes use temporary files (-t) to support cancellation; allow enough disk space.'; Save='Save'; Apply='Apply'; ChannelLabel='Channel:'; LeftChannel='Left (0)'; RightChannel='Right (1)'; ChannelDialogTitle='Channel gain'; ChannelGainLabel='Gain to apply in dB (rounded to the nearest MP3 step):'; ChannelGainNote='Works with stereo MP3, not Joint Stereo. This direct gain bypasses analysis and clipping prevention.'; SettingsSaved='Options saved.'; Pending='Pending'; InProgress='In progress'; Done='Done'; Cancel='Cancel'; Cancelling='Cancelling...'; Cancelled='Operation cancelled.'; CancelledFile='Cancelled'; RecoveredTemp='Recovered temporary file'; TempLeft='Temporary file kept'; ProgressText='{0} — file {1}/{2}: {3} ({4}%)'; Waiting='Wait for the operation to finish before closing.'; EngineDetected='MP3Gain detected'; EngineNotFound='mp3gain.exe not found (script folder or PATH).'; EngineReady='MP3Gain ready — version {0}'; VersionUnknown='version unknown'; Yes='Yes'; No='No'; ErrorCode='Error (code {0})'; EngineMissing='mp3gain.exe was not found.'; LanguageLabel='Language';
+        AddFirst='Add at least one MP3 file.'; Confirm='This operation will modify the listed MP3 files. Continue?'; ConfirmTitle='Confirm changes'; ConstantPrompt='Gain to apply in dB (rounded to the nearest MP3 step, about 1.5 dB):'; AdvancedTitle='MP3Gain options'; PreserveTimestamp='Preserve file timestamp (-p)'; QuietMode='Quiet mode (-q)'; QuietNote='Quiet mode hides some details; progress detail varies by operation.'; AssumeMpeg2='Assume MPEG 2 Layer III (-f)'; WrapGain='Allow gain wrapping (-w)'; WrapWarning='Warning: wrapping can produce very large changes.'; ExtraDb='dB adjustment after target volume (-d):'; ExtraSteps='Additional MP3 step adjustment (-m):'; TagFormat='Gain tag format'; ApeTag='APE (default)'; Id3Tag='ID3v2'; TempModeInfo='Gain changes use temporary files (-t) to support cancellation; allow enough disk space.'; Save='Save'; Apply='Apply'; ChannelLabel='Channel:'; LeftChannel='Left (0)'; RightChannel='Right (1)'; ChannelDialogTitle='Channel gain'; ChannelGainLabel='Gain to apply in dB (rounded to the nearest MP3 step):'; ChannelGainNote='Works with stereo MP3, not Joint Stereo. This direct gain bypasses analysis and clipping prevention.'; SettingsSaved='Options saved.'; Pending='Pending'; InProgress='In progress'; Done='Done'; Cancel='Cancel'; Cancelling='Cancelling...'; Cancelled='Operation cancelled.'; CancelledFile='Cancelled'; RecoveredTemp='Recovered temporary file'; TempLeft='Temporary file kept'; ProgressText='{0} — file {1}/{2}: {3} — {4}{5}'; ProgressPercent=' ({0}%)'; PhaseProcessing='Processing'; PhaseAnalyzing='Analyzing'; PhaseApplying='Applying gain'; PhaseTags='Updating tags'; PhaseNoChange='No audio change needed'; Waiting='Wait for the operation to finish before closing.'; EngineDetected='MP3Gain detected'; EngineNotFound='mp3gain.exe not found (script folder or PATH).'; EngineReady='MP3Gain ready — version {0}'; VersionUnknown='version unknown'; Yes='Yes'; No='No'; ErrorCode='Error (code {0})'; EngineMissing='mp3gain.exe was not found.'; LanguageLabel='Language'; UnicodePathUnsupported='MP3Gain cannot safely process this Unicode path because PowerGain could not create a compatible temporary copy. No file was changed: {0}';
         Executing='Running MP3Gain:'; NoOutput='MP3Gain returned no details.'; Messages='Messages'; Complete='Operation complete. See the log for details.'; FailedCode='MP3Gain returned exit code {0}. See the log.'; LaunchFailed='Could not start MP3Gain.'; Error='Error';
     }
 }}
@@ -140,6 +142,79 @@ function Quote-Argument([string]$Value) {
     if ($Value -notmatch '[\s"]') { return $Value }
     return '"' + ($Value -replace '(\\*)"', '$1$1\"' -replace '(\\+)$', '$1$1') + '"'
 }
+function Test-Mp3GainAnsiPath([string]$Path) {
+    $encoding=[System.Text.Encoding]::Default
+    return [string]::Equals($Path,$encoding.GetString($encoding.GetBytes($Path)),[StringComparison]::Ordinal)
+}
+function Get-Mp3GainCompatiblePath([string]$Path,[switch]$Directory) {
+    if(Test-Mp3GainAnsiPath $Path) { return $Path }
+    try {
+        if(-not ('PowerGainNativePath' -as [type])) {
+            Add-Type -TypeDefinition @'
+using System.Runtime.InteropServices;
+using System.Text;
+public static class PowerGainNativePath {
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    public static extern uint GetShortPathName(string longPath, StringBuilder shortPath, uint bufferLength);
+}
+'@
+        }
+        $buffer=New-Object System.Text.StringBuilder(32768)
+        $length=[PowerGainNativePath]::GetShortPathName($Path,$buffer,[uint32]$buffer.Capacity)
+        if($length -gt 0 -and $length -lt $buffer.Capacity) {
+            $shortPath=$buffer.ToString()
+            $pathType=if($Directory){'Container'}else{'Leaf'}
+            if((Test-Path -LiteralPath $shortPath -PathType $pathType) -and (Test-Mp3GainAnsiPath $shortPath)) { return $shortPath }
+        }
+    } catch {}
+    return $null
+}
+function New-Mp3GainStagedFile([string]$Source,[int]$Index) {
+    $parent=[IO.Path]::GetDirectoryName($Source)
+    if(-not $parent){return $null}
+    $stagingDirectory=$null
+    try {
+        for($attempt=0;$attempt -lt 8;$attempt++) {
+            $folderName='PG'+[Guid]::NewGuid().ToString('N').Substring(0,6)
+            $candidate=Join-Path $parent $folderName
+            if(-not [IO.Directory]::Exists($candidate)) { $stagingDirectory=$candidate; break }
+        }
+        if(-not $stagingDirectory){return $null}
+        [void][IO.Directory]::CreateDirectory($stagingDirectory)
+        $commandDirectory=Get-Mp3GainCompatiblePath $stagingDirectory -Directory
+        if(-not $commandDirectory){[IO.Directory]::Delete($stagingDirectory,$true); return $null}
+        $fileName=('PG{0:D5}.MP3' -f $Index)
+        $workingPath=Join-Path $stagingDirectory $fileName
+        [IO.File]::Copy($Source,$workingPath,$false)
+        return @{Directory=$stagingDirectory; WorkingPath=$workingPath; CommandPath=(Join-Path $commandDirectory $fileName)}
+    } catch {
+        if($stagingDirectory -and [IO.Directory]::Exists($stagingDirectory)) { try{[IO.Directory]::Delete($stagingDirectory,$true)}catch{} }
+        return $null
+    }
+}
+function Commit-Mp3GainStagedFile([hashtable]$Operation,[string]$OriginalPath) {
+    if(-not $Operation.StagedFiles.ContainsKey($OriginalPath)){return $true}
+    $workingPath=[string]$Operation.StagedFiles[$OriginalPath]
+    $backupPath=Join-Path ([IO.Path]::GetDirectoryName($workingPath)) ('PGBAK'+[Guid]::NewGuid().ToString('N').Substring(0,6)+'.BAK')
+    try {
+        if(-not [IO.File]::Exists($workingPath)){throw 'MP3Gain did not produce the staged MP3 file.'}
+        [IO.File]::Replace($workingPath,$OriginalPath,$backupPath,$true)
+        if([IO.File]::Exists($backupPath)){[IO.File]::Delete($backupPath)}
+        return $true
+    } catch {
+        if([IO.File]::Exists($backupPath) -and -not [IO.File]::Exists($OriginalPath)) { try{[IO.File]::Move($backupPath,$OriginalPath)}catch{} }
+        $directory=[IO.Path]::GetDirectoryName($workingPath)
+        $Operation.PreserveStagingDirectories[$directory]=$true
+        $log.AppendText("$(T 'Error'): $($_.Exception.Message) — processed copy kept at $workingPath`r`n")
+        return $false
+    }
+}
+function Remove-Mp3GainStaging([hashtable]$Operation) {
+    foreach($directory in $Operation.StagingDirectories) {
+        if($Operation.PreserveStagingDirectories.ContainsKey($directory)){continue}
+        if([IO.Directory]::Exists($directory)) { try{[IO.Directory]::Delete($directory,$true)}catch{} }
+    }
+}
 function Find-Mp3GainPath {
     $candidates=@()
     if($script:mp3GainPath){$candidates += $script:mp3GainPath}
@@ -190,43 +265,58 @@ $grid.Columns['Volume'].Width=105; $grid.Columns['TrackGain'].Width=120; $grid.C
 $grid.Columns['Status'].MinimumWidth=105
 foreach($column in $grid.Columns){$column.FillWeight=$column.Width}
 $grid.AutoSizeColumnsMode='Fill'
+$numericResultColumns=@('Volume','TrackGain','AlbumGain','Peak','Mp3Steps')
+foreach($columnName in $numericResultColumns){$grid.Columns[$columnName].ValueType=[double]; $grid.Columns[$columnName].SortMode='Automatic'}
+foreach($columnName in @('Volume','TrackGain','AlbumGain')){$grid.Columns[$columnName].DefaultCellStyle.Format='N2'}
+foreach($columnName in @('Peak','Mp3Steps')){$grid.Columns[$columnName].DefaultCellStyle.Format='N0'}
 $form.Controls.Add($grid)
 $script:buttons = @()
 $script:actionButtons=@{}
 $script:actionDefinitions=@()
 $script:controls=@{}
-function Add-Button([string]$Text,[int]$X,[int]$Y,[int]$W,[scriptblock]$Action) {
-    $b = New-Object System.Windows.Forms.Button; $b.Text=$Text; $b.Location=New-Object Drawing.Point($X,$Y); $b.Size=New-Object Drawing.Size($W,32); $b.Anchor='Top,Left'
-    $b.Add_Click($Action); $form.Controls.Add($b); $script:buttons += $b; return $b
+$script:actionToolTip=New-Object System.Windows.Forms.ToolTip
+function Add-Button([string]$Text,[int]$X,[int]$Y,[scriptblock]$Action,[System.Windows.Forms.Control]$Parent) {
+    if(-not $Parent){$Parent=$form}
+    $b = New-Object System.Windows.Forms.Button; $b.Text=$Text; $b.Location=New-Object Drawing.Point($X,$Y); $b.Size=New-Object Drawing.Size(128,32); $b.Anchor='Top,Left'; $b.Font=New-Object Drawing.Font('Segoe UI',8.5); $b.AutoEllipsis=$true
+    $b.Add_Click($Action); $Parent.Controls.Add($b); $script:buttons += $b; $script:actionToolTip.SetToolTip($b,$Text); return $b
 }
-[void](Add-Button (T 'AddFiles') 12 395 150 { Add-Files })
-[void](Add-Button (T 'AddFolder') 168 395 160 { Add-Folder })
-[void](Add-Button (T 'RemoveSelected') 334 395 160 { Remove-Selected })
-[void](Add-Button (T 'Clear') 500 395 110 { $grid.Rows.Clear() })
-$targetLabel=New-Object System.Windows.Forms.Label; $targetLabel.Text=(T 'Target'); $targetLabel.Location=New-Object Drawing.Point(630,402); $targetLabel.AutoSize=$true; $form.Controls.Add($targetLabel); $script:controls.TargetLabel=$targetLabel
-$target=New-Object System.Windows.Forms.NumericUpDown; $target.Location=New-Object Drawing.Point(740,398); $target.Size=New-Object Drawing.Size(75,25); $target.DecimalPlaces=1; $target.Minimum=75; $target.Maximum=95; $target.Increment=0.5; $target.Value=89
+$contentWidth=$form.ClientSize.Width - 24
+$fileGroup=New-Object System.Windows.Forms.GroupBox; $fileGroup.Text=T 'FileGroup'; $fileGroup.Location=New-Object Drawing.Point(12,390); $fileGroup.Size=New-Object Drawing.Size(560,72); $fileGroup.Anchor='Top,Left'; $form.Controls.Add($fileGroup); $script:controls.FileGroup=$fileGroup
+$optionsGroup=New-Object System.Windows.Forms.GroupBox; $optionsGroup.Text=T 'OptionsGroup'; $optionsGroup.Location=New-Object Drawing.Point(584,390); $optionsGroup.Size=New-Object Drawing.Size(($contentWidth - 572),72); $optionsGroup.Anchor='Top,Left,Right'; $form.Controls.Add($optionsGroup); $script:controls.OptionsGroup=$optionsGroup
+$analysisGroup=New-Object System.Windows.Forms.GroupBox; $analysisGroup.Text=T 'AnalysisGroup'; $analysisGroup.Location=New-Object Drawing.Point(12,470); $analysisGroup.Size=New-Object Drawing.Size(424,104); $analysisGroup.Anchor='Top,Left'; $form.Controls.Add($analysisGroup); $script:controls.AnalysisGroup=$analysisGroup
+$gainGroup=New-Object System.Windows.Forms.GroupBox; $gainGroup.Text=T 'GainGroup'; $gainGroup.Location=New-Object Drawing.Point(448,470); $gainGroup.Size=New-Object Drawing.Size(560,104); $gainGroup.Anchor='Top,Left'; $form.Controls.Add($gainGroup); $script:controls.GainGroup=$gainGroup
+$toolsGroup=New-Object System.Windows.Forms.GroupBox; $toolsGroup.Text=T 'ToolsGroup'; $toolsGroup.Location=New-Object Drawing.Point(1020,470); $toolsGroup.Size=New-Object Drawing.Size(($contentWidth - 1008),104); $toolsGroup.Anchor='Top,Right'; $form.Controls.Add($toolsGroup); $script:controls.ToolsGroup=$toolsGroup
+[void](Add-Button (T 'AddFiles') 12 24 { Add-Files } $fileGroup)
+[void](Add-Button (T 'AddFolder') 148 24 { Add-Folder } $fileGroup)
+[void](Add-Button (T 'RemoveSelected') 284 24 { Remove-Selected } $fileGroup)
+[void](Add-Button (T 'Clear') 420 24 { if($grid.Rows.Count -gt 0){$grid.Rows.Clear(); Update-LoadedFileCountLog} } $fileGroup)
+$targetLabel=New-Object System.Windows.Forms.Label; $targetLabel.Text=(T 'Target'); $targetLabel.Location=New-Object Drawing.Point(12,28); $targetLabel.AutoSize=$true; $optionsGroup.Controls.Add($targetLabel); $script:controls.TargetLabel=$targetLabel
+$target=New-Object System.Windows.Forms.NumericUpDown; $target.Location=New-Object Drawing.Point(($targetLabel.Right + 8),25); $target.Size=New-Object Drawing.Size(64,25); $target.DecimalPlaces=1; $target.Minimum=75; $target.Maximum=95; $target.Increment=0.5; $target.Value=89
 $savedTarget=0.0
 if([double]::TryParse([string]$script:appSettings['TargetDb'],[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::InvariantCulture,[ref]$savedTarget) -and $savedTarget -ge [double]$target.Minimum -and $savedTarget -le [double]$target.Maximum){$target.Value=[decimal]$savedTarget}
-$form.Controls.Add($target); $target.Add_ValueChanged({ Save-AppSettings })
-$noClip=New-Object System.Windows.Forms.CheckBox; $noClip.Text=(T 'PreventClipping'); $noClip.Checked=(Get-AppSettingBoolean 'PreventClipping' $true); $noClip.AutoSize=$true; $noClip.Location=New-Object Drawing.Point(835,401); $form.Controls.Add($noClip); $script:controls.NoClip=$noClip; $noClip.Add_CheckedChanged({ Save-AppSettings })
-$albumByFolder=New-Object System.Windows.Forms.CheckBox; $albumByFolder.Text=(T 'AlbumByFolder'); $albumByFolder.Checked=(Get-AppSettingBoolean 'AlbumByFolder' $true); $albumByFolder.AutoSize=$true; $albumByFolder.Location=New-Object Drawing.Point(850,440); $form.Controls.Add($albumByFolder); $script:controls.AlbumByFolder=$albumByFolder; $albumByFolder.Add_CheckedChanged({ Save-AppSettings })
-#$languageLabel=New-Object System.Windows.Forms.Label; $languageLabel.Text=T 'LanguageLabel'; $languageLabel.Location=New-Object Drawing.Point(939,342); $languageLabel.AutoSize=$true; $form.Controls.Add($languageLabel)
-$language=New-Object System.Windows.Forms.ComboBox; $language.DropDownStyle='DropDownList'; $language.Items.AddRange(@('Français','English')); if($global:MP3GainGUI_State.Language -eq 'en'){$language.SelectedIndex=1}else{$language.SelectedIndex=0}; $language.Location=New-Object Drawing.Point(($form.ClientSize.Width - 174),400); $language.Size=New-Object Drawing.Size(95,25); $language.Anchor='Top,Right'; $form.Controls.Add($language)
-$script:helpButton=Add-Button '?' ($form.ClientSize.Width - 44) 398 26 { Show-About }; $script:helpButton.Anchor='Top,Right'; $script:helpButton.Location=New-Object Drawing.Point(($form.ClientSize.Width - 44),398); $script:helpButton.Size=New-Object Drawing.Size(26,27)
+$optionsGroup.Controls.Add($target); $target.Add_ValueChanged({ Save-AppSettings })
+$noClip=New-Object System.Windows.Forms.CheckBox; $noClip.Text=(T 'PreventClipping'); $noClip.Checked=(Get-AppSettingBoolean 'PreventClipping' $true); $noClip.AutoSize=$true; $noClip.Location=New-Object Drawing.Point(($target.Right + 12),27); $optionsGroup.Controls.Add($noClip); $script:controls.NoClip=$noClip; $noClip.Add_CheckedChanged({ Save-AppSettings })
+$albumByFolder=New-Object System.Windows.Forms.CheckBox; $albumByFolder.Text=(T 'AlbumByFolder'); $albumByFolder.Checked=(Get-AppSettingBoolean 'AlbumByFolder' $true); $albumByFolder.AutoSize=$true; $albumByFolder.Location=New-Object Drawing.Point(($noClip.Right + 8),27); $optionsGroup.Controls.Add($albumByFolder); $script:controls.AlbumByFolder=$albumByFolder; $albumByFolder.Add_CheckedChanged({ Save-AppSettings })
+$language=New-Object System.Windows.Forms.ComboBox; $language.DropDownStyle='DropDownList'; $language.Items.AddRange(@('Français','English')); if($global:MP3GainGUI_State.Language -eq 'en'){$language.SelectedIndex=1}else{$language.SelectedIndex=0}; $language.Size=New-Object Drawing.Size(95,25); $language.Anchor='Top,Right'; $optionsGroup.Controls.Add($language)
+$script:helpButton=Add-Button '?' 0 24 { Show-About } $optionsGroup; $script:helpButton.Anchor='Top,Right'; $script:helpButton.Size=New-Object Drawing.Size(26,27)
+$script:helpButton.Location=New-Object Drawing.Point(($optionsGroup.ClientSize.Width - 12 - $script:helpButton.Width),23)
+$language.Location=New-Object Drawing.Point(($script:helpButton.Left - 8 - $language.Width),25)
 $actions = @(
-    @{Key='AnalyzeTrack'; Args={ @('-o','-e','-s','s') + @(Get-Mp3GainPreferenceArgs) + @(Get-Mp3GainSuggestionArgs) }; X=12; Y=440; W=130},
-    @{Key='AnalyzeAlbum'; Args={ @('-o','-s','s') + @(Get-Mp3GainPreferenceArgs) + @(Get-Mp3GainSuggestionArgs) }; X=148; Y=440; W=130},
-    @{Key='ApplyTrack'; Args={ $a=@('-r','-t') + @(Get-Mp3GainPreferenceArgs -IncludeTagFormat) + @(Get-Mp3GainSuggestionArgs); if($noClip.Checked){$a+='-k'}else{$a+='-c'}; $a }; X=298; Y=440; W=125},
-    @{Key='ApplyAlbum'; Args={ $a=@('-a','-t') + @(Get-Mp3GainPreferenceArgs -IncludeTagFormat) + @(Get-Mp3GainSuggestionArgs); if($noClip.Checked){$a+='-k'}else{$a+='-c'}; $a }; X=431; Y=440; W=125},
-    @{Key='Undo'; Args={ @('-o','-u','-t') + @(Get-Mp3GainPreferenceArgs -IncludeTagFormat) }; X=564; Y=440; W=120},
-    @{Key='Constant'; Args={ $v=[Microsoft.VisualBasic.Interaction]::InputBox((T 'ConstantPrompt'),(T 'Constant'),'0'); $n=0.0; if([double]::TryParse($v,[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::CurrentCulture,[ref]$n)){ @('-t') + @(Get-Mp3GainPreferenceArgs -IncludeTagFormat) + @('-g',[string](Convert-DecibelsToSteps $n)) }else{@()} }; X=692; Y=440; W=145},
-    @{Key='MaxAmplitude'; Args={ @('-o','-x','-s','s') + @(Get-Mp3GainPreferenceArgs) }; X=12; Y=476; W=130},
-    @{Key='CheckTags'; Args={ @('-o','-s','c') + @(Get-Mp3GainPreferenceArgs -IncludeTagFormat) }; X=148; Y=476; W=150},
-    @{Key='ChannelGain'; Args={ Get-ChannelGainArgs }; X=308; Y=476; W=145},
-    @{Key='DeleteTags'; Args={ @('-o','-s','d','-t') + @(Get-Mp3GainPreferenceArgs -IncludeTagFormat) }; X=463; Y=476; W=130},
-    @{Key='RecalculateTags'; Args={ $a=@('-o','-s','r','-t') + @(Get-Mp3GainPreferenceArgs); if($script:gainOptions.TagFormat -eq 'i'){$a+=@('-s','i')}; $a+=@(Get-Mp3GainSuggestionArgs); $a }; X=601; Y=476; W=170},
-    @{Key='Advanced'; Args={ @() }; X=779; Y=476; W=170},
-    @{Key='EngineHelp'; Args={ @('-?') }; X=957; Y=476; W=170}
+    @{Key='AnalyzeTrack'; Parent=$analysisGroup; Args={ @('-o','-e','-s','s') + @(Get-Mp3GainPreferenceArgs) + @(Get-Mp3GainSuggestionArgs) }; X=12; Y=22},
+    @{Key='AnalyzeAlbum'; Parent=$analysisGroup; Args={ @('-o','-s','s') + @(Get-Mp3GainPreferenceArgs) + @(Get-Mp3GainSuggestionArgs) }; X=148; Y=22},
+    @{Key='AnalyzeAllAlbum'; Parent=$analysisGroup; Args={ @('-o','-s','s') + @(Get-Mp3GainPreferenceArgs) + @(Get-Mp3GainSuggestionArgs) }; X=284; Y=22},
+    @{Key='MaxAmplitude'; Parent=$analysisGroup; Args={ @('-o','-x','-s','s') + @(Get-Mp3GainPreferenceArgs) }; X=12; Y=60},
+    @{Key='CheckTags'; Parent=$analysisGroup; Args={ @('-o','-s','c') + @(Get-Mp3GainPreferenceArgs -IncludeTagFormat) }; X=148; Y=60},
+    @{Key='ApplyTrack'; Parent=$gainGroup; Args={ $a=@('-r','-t') + @(Get-Mp3GainPreferenceArgs -IncludeTagFormat) + @(Get-Mp3GainSuggestionArgs); if($noClip.Checked){$a+='-k'}else{$a+='-c'}; $a }; X=12; Y=22},
+    @{Key='ApplyAlbum'; Parent=$gainGroup; Args={ $a=@('-a','-t') + @(Get-Mp3GainPreferenceArgs -IncludeTagFormat) + @(Get-Mp3GainSuggestionArgs); if($noClip.Checked){$a+='-k'}else{$a+='-c'}; $a }; X=148; Y=22},
+    @{Key='ApplyAllTracks'; Parent=$gainGroup; Args={ $a=@('-r','-t') + @(Get-Mp3GainPreferenceArgs -IncludeTagFormat) + @(Get-Mp3GainSuggestionArgs); if($noClip.Checked){$a+='-k'}else{$a+='-c'}; $a }; X=284; Y=22},
+    @{Key='Undo'; Parent=$gainGroup; Args={ @('-o','-u','-t') + @(Get-Mp3GainPreferenceArgs -IncludeTagFormat) }; X=420; Y=22},
+    @{Key='Constant'; Parent=$gainGroup; Args={ $v=[Microsoft.VisualBasic.Interaction]::InputBox((T 'ConstantPrompt'),(T 'Constant'),'0'); $n=0.0; if([double]::TryParse($v,[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::CurrentCulture,[ref]$n)){ @('-t') + @(Get-Mp3GainPreferenceArgs -IncludeTagFormat) + @('-g',[string](Convert-DecibelsToSteps $n)) }else{@()} }; X=12; Y=60},
+    @{Key='ChannelGain'; Parent=$gainGroup; Args={ Get-ChannelGainArgs }; X=148; Y=60},
+    @{Key='DeleteTags'; Parent=$gainGroup; Args={ @('-o','-s','d','-t') + @(Get-Mp3GainPreferenceArgs -IncludeTagFormat) }; X=284; Y=60},
+    @{Key='RecalculateTags'; Parent=$gainGroup; Args={ $a=@('-o','-s','r','-t') + @(Get-Mp3GainPreferenceArgs); if($script:gainOptions.TagFormat -eq 'i'){$a+=@('-s','i')}; $a+=@(Get-Mp3GainSuggestionArgs); $a }; X=420; Y=60},
+    @{Key='Advanced'; Parent=$toolsGroup; Args={ @() }; X=12; Y=22},
+    @{Key='EngineHelp'; Parent=$toolsGroup; Args={ @('-?') }; X=12; Y=60}
 )
 $script:actionDefinitions=$actions
 $actionClick={
@@ -238,14 +328,44 @@ $actionClick={
     if($argsForGain.Count -gt 0){Invoke-Mp3Gain $argsForGain $definition.Key $sender}
 }
 foreach($item in $actions){
-    $actionButton=Add-Button (T $item.Key) $item.X $item.Y $item.W $actionClick
+    $actionButton=Add-Button (T $item.Key) $item.X $item.Y $actionClick $item.Parent
     $actionButton.Tag=$item
+    if($item.Key -in @('AnalyzeAllAlbum','ApplyAllTracks')) { $script:actionToolTip.SetToolTip($actionButton,(T ($item.Key+'Help'))) }
     $script:actionButtons[$item.Key]=$actionButton
 }
-$outLabel=New-Object System.Windows.Forms.Label; $outLabel.Text=(T 'Log'); $outLabel.Location=New-Object Drawing.Point(12,516); $outLabel.AutoSize=$true; $form.Controls.Add($outLabel); $script:controls.LogLabel=$outLabel
-$log=New-Object System.Windows.Forms.TextBox; $log.Location=New-Object Drawing.Point(12,536); $log.Size=New-Object Drawing.Size(($form.ClientSize.Width - 24),204); $log.Anchor='Top,Bottom,Left,Right'; $log.Multiline=$true; $log.ReadOnly=$true; $log.WordWrap=$true; $log.ScrollBars='Vertical'; $log.Font=New-Object Drawing.Font('Consolas',9); $form.Controls.Add($log)
-$progressBar=New-Object System.Windows.Forms.ProgressBar; $progressBar.Location=New-Object Drawing.Point(12,760); $progressBar.Size=New-Object Drawing.Size(300,18); $progressBar.Anchor='Bottom,Left'; $progressBar.Minimum=0; $progressBar.Maximum=1; $progressBar.Value=0; $form.Controls.Add($progressBar)
-$status=New-Object System.Windows.Forms.Label; $status.Location=New-Object Drawing.Point(322,760); $status.Size=New-Object Drawing.Size(($form.ClientSize.Width - 334),20); $status.Anchor='Bottom,Left,Right'; $status.Text=(T 'Ready'); $form.Controls.Add($status)
+$outLabel=New-Object System.Windows.Forms.Label; $outLabel.Text=(T 'Log'); $outLabel.Location=New-Object Drawing.Point(12,582); $outLabel.AutoSize=$true; $form.Controls.Add($outLabel); $script:controls.LogLabel=$outLabel
+$logTop=602; $statusTop=$form.ClientSize.Height - 21; $logHeight=[math]::Max(80,$statusTop - $logTop - 20)
+$log=New-Object System.Windows.Forms.TextBox; $log.Location=New-Object Drawing.Point(12,$logTop); $log.Size=New-Object Drawing.Size(($form.ClientSize.Width - 24),$logHeight); $log.Anchor='Top,Bottom,Left,Right'; $log.Multiline=$true; $log.ReadOnly=$true; $log.WordWrap=$true; $log.ScrollBars='Vertical'; $log.Font=New-Object Drawing.Font('Consolas',9); $form.Controls.Add($log)
+$script:lastLoggedFileCount=-1
+function Update-LoadedFileCountLog([switch]$Force) {
+    $count=$grid.Rows.Count
+    if(-not $Force -and $count -eq $script:lastLoggedFileCount){return}
+    $script:lastLoggedFileCount=$count
+    $message=(T 'LoadedFileCount') -f $count
+    $log.AppendText("[$(Get-Date -Format 'HH:mm:ss')] $message`r`n")
+}
+$progressBar=New-Object System.Windows.Forms.ProgressBar; $progressBar.Location=New-Object Drawing.Point(12,$statusTop); $progressBar.Size=New-Object Drawing.Size(300,18); $progressBar.Anchor='Bottom,Left'; $progressBar.Minimum=0; $progressBar.Maximum=1; $progressBar.Value=0; $form.Controls.Add($progressBar)
+$status=New-Object System.Windows.Forms.Label; $status.Location=New-Object Drawing.Point(322,$statusTop); $status.Size=New-Object Drawing.Size(($form.ClientSize.Width - 334),20); $status.Anchor='Bottom,Left,Right'; $status.Text=(T 'Ready'); $form.Controls.Add($status)
+$script:fileListSplitter=New-Object System.Windows.Forms.Panel; $script:fileListSplitter.Location=New-Object Drawing.Point(12,($grid.Bottom + 2)); $script:fileListSplitter.Size=New-Object Drawing.Size(($form.ClientSize.Width - 24),6); $script:fileListSplitter.Anchor='Top,Left,Right'; $script:fileListSplitter.BackColor=[System.Drawing.SystemColors]::ControlDark; $script:fileListSplitter.Cursor=[System.Windows.Forms.Cursors]::HSplit; $form.Controls.Add($script:fileListSplitter); $script:actionToolTip.SetToolTip($script:fileListSplitter,(T 'ResizeFileList'))
+function Set-FileListSplitterTop([int]$RequestedTop) {
+    $minimumTop=220; $maximumTop=$script:fileListSplitter.Top + [math]::Max(0,$log.Height - 80)
+    if($maximumTop -lt $minimumTop){$maximumTop=$minimumTop}
+    $newTop=[math]::Max($minimumTop,[math]::Min($RequestedTop,$maximumTop))
+    $oldTop=$script:fileListSplitter.Top; $delta=$newTop-$oldTop
+    if($delta -eq 0){return}
+    $moveThreshold=$oldTop+$script:fileListSplitter.Height
+    foreach($control in $form.Controls) {
+        if($control -eq $grid -or $control -eq $script:fileListSplitter -or $control -eq $progressBar -or $control -eq $status){continue}
+        if($control.Top -ge $moveThreshold){$control.Top+=$delta}
+    }
+    $script:fileListSplitter.Top=$newTop
+    $grid.Height=$newTop-$grid.Top-2
+    $log.Height=[math]::Max(80,$log.Height-$delta)
+}
+$script:fileListSplitter.Add_MouseDown({param($sender,$e) if($e.Button -eq [System.Windows.Forms.MouseButtons]::Left){$script:fileListSplitterDragging=$true; $sender.Capture=$true}})
+$script:fileListSplitter.Add_MouseMove({if($script:fileListSplitterDragging){$position=$form.PointToClient([System.Windows.Forms.Cursor]::Position); Set-FileListSplitterTop ($position.Y-[int]($script:fileListSplitter.Height/2))}})
+$script:fileListSplitter.Add_MouseUp({param($sender,$e) $script:fileListSplitterDragging=$false; $sender.Capture=$false})
+$script:fileListSplitter.Add_DoubleClick({Set-FileListSplitterTop 384})
 
 function Update-WindowTitle {
     $baseTitle=T 'Title'
@@ -296,14 +416,18 @@ function Set-Language([string]$Code) {
     foreach($key in @('File','Volume','TrackGain','AlbumGain','Peak','Mp3Steps','Clipping')) { $grid.Columns[$key].HeaderText=T $key }
     $grid.Columns['Status'].HeaderText=T 'State'
     $script:buttons[0].Text=T 'AddFiles'; $script:buttons[1].Text=T 'AddFolder'; $script:buttons[2].Text=T 'RemoveSelected'; $script:buttons[3].Text=T 'Clear'
-    $script:controls.TargetLabel.Text=T 'Target'; $script:controls.NoClip.Text=T 'PreventClipping'; $script:controls.AlbumByFolder.Text=T 'AlbumByFolder'; $script:controls.LogLabel.Text=T 'Log'; if($script:mp3GainPath){$status.Text=(T 'EngineReady') -f $script:mp3GainVersion}else{$status.Text=T 'EngineNotFound'}
-    foreach($key in $script:actionButtons.Keys) { $script:actionButtons[$key].Text=T $key }
+    $script:actionToolTip.SetToolTip($script:buttons[0],(T 'AddFiles')); $script:actionToolTip.SetToolTip($script:buttons[1],(T 'AddFolder')); $script:actionToolTip.SetToolTip($script:buttons[2],(T 'RemoveSelected')); $script:actionToolTip.SetToolTip($script:buttons[3],(T 'Clear'))
+    $script:controls.FileGroup.Text=T 'FileGroup'; $script:controls.OptionsGroup.Text=T 'OptionsGroup'; $script:controls.AnalysisGroup.Text=T 'AnalysisGroup'; $script:controls.GainGroup.Text=T 'GainGroup'; $script:controls.ToolsGroup.Text=T 'ToolsGroup'
+    $script:controls.TargetLabel.Text=T 'Target'; $script:controls.NoClip.Text=T 'PreventClipping'; $script:controls.AlbumByFolder.Text=T 'AlbumByFolder'; $script:controls.LogLabel.Text=T 'Log'; $script:actionToolTip.SetToolTip($script:helpButton,(T 'About')); if($script:mp3GainPath){$status.Text=(T 'EngineReady') -f $script:mp3GainVersion}else{$status.Text=T 'EngineNotFound'}
+    foreach($key in $script:actionButtons.Keys) { $script:actionButtons[$key].Text=T $key; $script:actionToolTip.SetToolTip($script:actionButtons[$key],(T $key)) }
+    $script:actionToolTip.SetToolTip($script:actionButtons['AnalyzeAllAlbum'],(T 'AnalyzeAllAlbumHelp')); $script:actionToolTip.SetToolTip($script:actionButtons['ApplyAllTracks'],(T 'ApplyAllTracksHelp'))
+    Update-LoadedFileCountLog -Force
 }
 $language.Add_SelectedIndexChanged({ if($language.SelectedIndex -eq 1){Set-Language 'en'}else{Set-Language 'fr'}; Save-AppSettings })
 
 function Add-Files {
     $d=New-Object System.Windows.Forms.OpenFileDialog; $d.Title=T 'AddFilesTitle'; $d.Filter=T 'FileFilter'; $d.Multiselect=$true
-    if($d.ShowDialog() -eq 'OK'){ foreach($f in $d.FileNames){ Add-File $f } }
+    if($d.ShowDialog() -eq 'OK'){ foreach($f in $d.FileNames){ Add-File $f }; Update-LoadedFileCountLog }
 }
 function Show-About {
     $body=$global:MP3GainGUI_State.About[$global:MP3GainGUI_State.Language]
@@ -358,13 +482,13 @@ function Get-ChannelGainArgs {
 }
 function Add-Folder {
     $d=New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description=T 'ChooseFolder'; $d.ShowNewFolderButton=$false
-    if($d.ShowDialog() -eq 'OK'){ Get-ChildItem -LiteralPath $d.SelectedPath -Filter '*.mp3' -File -Recurse -ErrorAction SilentlyContinue | ForEach-Object { Add-File $_.FullName } }
+    if($d.ShowDialog() -eq 'OK'){ Get-ChildItem -LiteralPath $d.SelectedPath -Filter '*.mp3' -File -Recurse -ErrorAction SilentlyContinue | ForEach-Object { Add-File $_.FullName }; Update-LoadedFileCountLog }
 }
 function Add-File([string]$Path) {
     for($i=0;$i -lt $grid.Rows.Count;$i++){ if([string]::Equals($grid.Rows[$i].Cells[0].Value,$Path,[StringComparison]::OrdinalIgnoreCase)){return} }
     [void]$grid.Rows.Add($Path,'','','','','','',(T 'Pending'))
 }
-function Remove-Selected { foreach($r in @($grid.SelectedRows)){ if(-not $r.IsNewRow){$grid.Rows.Remove($r)} } }
+function Remove-Selected { $before=$grid.Rows.Count; foreach($r in @($grid.SelectedRows)){ if(-not $r.IsNewRow){$grid.Rows.Remove($r)} }; if($grid.Rows.Count -ne $before){Update-LoadedFileCountLog} }
 function Set-GridValue([string]$Path,[string]$Column,[object]$Value) {
     for($i=0;$i -lt $grid.Rows.Count;$i++){
         if([string]::Equals([string]$grid.Rows[$i].Cells['File'].Value,$Path,[StringComparison]::OrdinalIgnoreCase)){
@@ -383,27 +507,27 @@ function Parse-Mp3GainOutput([string]$Output,[string[]]$Files,[string]$Operation
         $validGain=[double]::TryParse($fields[2],[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::InvariantCulture,[ref]$gain)
         $validPeak=[double]::TryParse($fields[3],[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::InvariantCulture,[ref]$peak)
         if($OperationName -eq 'MaxAmplitude') {
-            if($name -ne 'Album' -and $validPeak -and $name -in $Files) { Set-GridValue $name 'Peak' ('{0:N0}' -f $peak) }
+            if($name -ne 'Album' -and $validPeak -and $name -in $Files) { Set-GridValue $name 'Peak' $peak }
             continue
         }
         if($name -eq 'Album') {
             foreach($path in $Files) {
-                Set-GridValue $path 'AlbumGain' ('{0:N2}' -f $gain)
-                if($validPeak){Set-GridValue $path 'Peak' ('{0:N0}' -f $peak)}
+                Set-GridValue $path 'AlbumGain' $gain
+                if($validPeak){Set-GridValue $path 'Peak' $peak}
             }
         } elseif($validGain -and $name -in $Files) {
             $volume=[double]$target.Value - $gain
             $clip=T 'No'
             if($validPeak -and ($peak * [math]::Pow(2.0,$step/4.0)) -gt 32767.0) { $clip=T 'Yes' }
-            Set-GridValue $name 'Volume' ('{0:N2}' -f $volume)
-            Set-GridValue $name 'TrackGain' ('{0:N2}' -f $gain)
-            if($validPeak){Set-GridValue $name 'Peak' ('{0:N0}' -f $peak)}
-            if($validStep){Set-GridValue $name 'Mp3Steps' ('{0:N0}' -f $step)}
+            Set-GridValue $name 'Volume' $volume
+            Set-GridValue $name 'TrackGain' $gain
+            if($validPeak){Set-GridValue $name 'Peak' $peak}
+            if($validStep){Set-GridValue $name 'Mp3Steps' $step}
             Set-GridValue $name 'Clipping' $clip
             if($fields.Count -ge 8) {
                 $albumGain=0.0
                 if([double]::TryParse($fields[7],[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::InvariantCulture,[ref]$albumGain)) {
-                    Set-GridValue $name 'AlbumGain' ('{0:N2}' -f $albumGain)
+                    Set-GridValue $name 'AlbumGain' $albumGain
                 }
             }
         }
@@ -411,16 +535,23 @@ function Parse-Mp3GainOutput([string]$Output,[string[]]$Files,[string]$Operation
 }
 function Find-OperationFile([hashtable]$Operation,[string]$Path) {
     $clean=$Path.Trim().Trim('"')
+    if($Operation.CommandPathMap -and $Operation.CommandPathMap.ContainsKey($clean)) { return [string]$Operation.CommandPathMap[$clean] }
     foreach($file in $Operation.Files) {
         if([string]::Equals($file,$clean,[StringComparison]::OrdinalIgnoreCase)){return $file}
         try { if([string]::Equals([IO.Path]::GetFullPath($file),[IO.Path]::GetFullPath($clean),[StringComparison]::OrdinalIgnoreCase)){return $file} } catch {}
     }
     return $null
 }
+function Restore-Mp3GainOutputPaths([string]$Text,[hashtable]$Operation) {
+    foreach($commandPath in $Operation.CommandPathMap.Keys) {
+        $Text=$Text.Replace([string]$commandPath,[string]$Operation.CommandPathMap[$commandPath])
+    }
+    return $Text
+}
 function Update-ProgressDisplay([hashtable]$Operation) {
     $done=$Operation.CompletedFiles.Count
     $progressValue=$done*100
-    if($Operation.CurrentFile){$progressValue+=$Operation.CurrentPercent}
+    if($Operation.CurrentFile -and $Operation.CurrentPercent -ge 0){$progressValue+=$Operation.CurrentPercent}
     $progressBar.Value=[math]::Min($progressValue,$progressBar.Maximum - 1)
     $current=$Operation.CurrentFile
     if(-not $current) {
@@ -430,7 +561,10 @@ function Update-ProgressDisplay([hashtable]$Operation) {
     }
     if($current) {
         $index=[array]::IndexOf([string[]]$Operation.Files,[string]$current)+1
-        $status.Text=(T 'ProgressText') -f $Operation.Label,$index,$Operation.Files.Count,$current,$Operation.CurrentPercent
+        $phase=T $Operation.CurrentPhase
+        $percentText=''
+        if($Operation.CurrentPercent -ge 0){$percentText=(T 'ProgressPercent') -f $Operation.CurrentPercent}
+        $status.Text=(T 'ProgressText') -f $Operation.Label,$index,$Operation.Files.Count,$current,$phase,$percentText
     } else {
         $status.Text="$(T 'Executing') $($Operation.Label) — $done/$($Operation.Files.Count)"
     }
@@ -439,17 +573,22 @@ function Complete-OperationFile([hashtable]$Operation,[string]$Path) {
     $file=Find-OperationFile $Operation $Path
     if(-not $file){return}
     if($Operation.CompletedFiles.Add($file)) { Set-GridValue $file 'Status' (T 'Done') }
-    if([string]::Equals($Operation.CurrentFile,$file,[StringComparison]::OrdinalIgnoreCase)) { $Operation.CurrentFile=$null }
+    if([string]::Equals($Operation.CurrentFile,$file,[StringComparison]::OrdinalIgnoreCase)) { $Operation.CurrentFile=$null; $Operation.CurrentPercent=-1 }
     Update-ProgressDisplay $Operation
 }
-function Start-OperationFile([hashtable]$Operation,[string]$Path) {
+function Start-OperationFile([hashtable]$Operation,[string]$Path,[string]$Phase='PhaseProcessing') {
     $file=Find-OperationFile $Operation $Path
     if(-not $file -or $Operation.CompletedFiles.Contains($file)){return}
+    if([string]::Equals($Operation.CurrentFile,$file,[StringComparison]::OrdinalIgnoreCase)) {
+        if($Operation.CurrentPhase -ne $Phase) { $Operation.CurrentPhase=$Phase; $Operation.CurrentPercent=-1; Update-ProgressDisplay $Operation }
+        return
+    }
     if($Operation.CurrentFile -and -not $Operation.CompletedFiles.Contains($Operation.CurrentFile)) {
         Complete-OperationFile $Operation $Operation.CurrentFile
     }
     $Operation.CurrentFile=$file
-    $Operation.CurrentPercent=0
+    $Operation.CurrentPercent=-1
+    $Operation.CurrentPhase=$Phase
     Set-GridValue $file 'Status' (T 'InProgress')
     Update-ProgressDisplay $Operation
 }
@@ -463,28 +602,39 @@ function Handle-Mp3GainOutputLine([hashtable]$Operation,[string]$Line,[bool]$IsE
     if(-not $line){return}
     if($line -match '(?i)Applying gain change of (-?\d+) to CHANNEL [01] of (.+?)(?:\.\.\.)?$') {
         $file=Find-OperationFile $Operation $Matches[2]
-        if($file) { Set-GridValue $file 'Mp3Steps' $Matches[1]; Start-OperationFile $Operation $file }
+        if($file) { Set-GridValue $file 'Mp3Steps' ([double]$Matches[1]); Start-OperationFile $Operation $file 'PhaseApplying' }
         return
     }
     if($line -match '(?i)Applying (?:(?:auto-clipped )?mp3 )?gain change of (-?\d+) to (.+?)(?:\.\.\.)?$') {
         $file=Find-OperationFile $Operation $Matches[2]
-        if($file) { Set-GridValue $file 'Mp3Steps' $Matches[1]; Start-OperationFile $Operation $file }
+        if($file) { Set-GridValue $file 'Mp3Steps' ([double]$Matches[1]); Start-OperationFile $Operation $file 'PhaseApplying' }
         return
     }
-    if($line -match '(?i)Undoing mp3gain changes .* to (.+?)(?:\.\.\.)?$') { Start-OperationFile $Operation $Matches[1]; return }
-    if($line -match '(?i)No changes to (.+?) are necessary') { Complete-OperationFile $Operation $Matches[1]; Start-NextOperationFile $Operation; return }
-    if($line -match '(?i)Writing tag information for (.+)$') { Start-OperationFile $Operation $Matches[1]; return }
-    if($IsError -and $line -match '^\[(\d+)\s*/\s*\d+\]\s*(\d{1,3})% of .* analyzed') {
-        $index=[int]$Matches[1]-1; $percent=[math]::Min(100,[int]$Matches[2])
-        if($index -ge 0 -and $index -lt $Operation.BatchFiles.Count) { Start-OperationFile $Operation $Operation.BatchFiles[$index] }
-        $Operation.CurrentPercent=$percent; Update-ProgressDisplay $Operation; return
-    }
-    if($IsError -and $Operation.BatchFiles.Count -eq 1 -and $line -match '^(\d{1,3})% of .* analyzed') {
-        $Operation.CurrentPercent=[math]::Min(100,[int]$Matches[1]); Update-ProgressDisplay $Operation; return
+    if($line -match '(?i)Undoing mp3gain changes .* to (.+?)(?:\.\.\.)?$') { Start-OperationFile $Operation $Matches[1] 'PhaseApplying'; return }
+    if($line -match '(?i)No changes to (.+?) are necessary') { Start-OperationFile $Operation $Matches[1] 'PhaseNoChange'; return }
+    if($line -match '(?i)Writing tag information for (.+)$') { Start-OperationFile $Operation $Matches[1] 'PhaseTags'; return }
+    if($line -match '^(?:\[(\d+)\s*/\s*\d+\]\s*)?(\d{1,3})% of [\d,]+ bytes (analyzed|written)$') {
+        $indexText=$Matches[1]; $percent=[math]::Min(100,[int]$Matches[2]); $progressKind=$Matches[3].ToLowerInvariant()
+        if($progressKind -eq 'analyzed' -and -not $IsError){return}
+        if($indexText) {
+            $index=[int]$indexText-1
+            if($index -lt 0 -or $index -ge $Operation.BatchFiles.Count){return}
+            $phase=if($progressKind -eq 'analyzed'){'PhaseAnalyzing'}else{$Operation.CurrentPhase}
+            Start-OperationFile $Operation $Operation.BatchFiles[$index] $phase
+        } elseif($progressKind -eq 'analyzed' -and $Operation.BatchFiles.Count -eq 1) {
+            Start-OperationFile $Operation $Operation.BatchFiles[0] 'PhaseAnalyzing'
+        } elseif(-not $Operation.CurrentFile) {
+            if($Operation.BatchFiles.Count -eq 1){Start-OperationFile $Operation $Operation.BatchFiles[0] $(if($progressKind -eq 'analyzed'){'PhaseAnalyzing'}else{'PhaseApplying'})}
+            else{return}
+        } elseif($progressKind -eq 'analyzed') {
+            $Operation.CurrentPhase='PhaseAnalyzing'
+        }
+        if($Operation.CurrentFile){$Operation.CurrentPercent=$percent; Update-ProgressDisplay $Operation}
+        return
     }
     if($IsError -and $line -match "(?i)Can't open (.+?) for reading") {
         $file=Find-OperationFile $Operation $Matches[1]
-        if($file) { Set-GridValue $file 'Status' (T 'Error'); [void]$Operation.CompletedFiles.Add($file); Update-ProgressDisplay $Operation }
+        if($file) { Set-GridValue $file 'Status' (T 'Error'); [void]$Operation.FileErrors.Add($file); [void]$Operation.CompletedFiles.Add($file); Update-ProgressDisplay $Operation }
         return
     }
     if(-not $IsError) {
@@ -534,15 +684,17 @@ function Get-Mp3GainTempPath([string]$Path) {
     return [IO.Path]::ChangeExtension($Path,'.TMP')
 }
 function Repair-Mp3GainTemporaryFile([hashtable]$Operation) {
-    if($Operation.OperationName -notin @('ApplyTrack','ApplyAlbum','Undo','Constant','ChannelGain','DeleteTags','RecalculateTags') -or -not $Operation.CancelFile){return}
-    $original=$Operation.CancelFile; $temporary=Get-Mp3GainTempPath $original
+    if($Operation.OperationName -notin @('ApplyTrack','ApplyAlbum','ApplyAllTracks','Undo','Constant','ChannelGain','DeleteTags','RecalculateTags') -or -not $Operation.CancelFile){return}
+    $original=$Operation.CancelFile; $workingPath=$original
+    if($Operation.FileWorkPaths.ContainsKey($original)){$workingPath=[string]$Operation.FileWorkPaths[$original]}
+    $temporary=Get-Mp3GainTempPath $workingPath
     $originalName=[IO.Path]::GetFileName($original); $temporaryName=[IO.Path]::GetFileName($temporary)
     if(-not (Test-Path -LiteralPath $temporary)){return}
     try {
-        if(Test-Path -LiteralPath $original) {
+        if(Test-Path -LiteralPath $workingPath) {
             Remove-Item -LiteralPath $temporary -Force -ErrorAction Stop
         } else {
-            Move-Item -LiteralPath $temporary -Destination $original -ErrorAction Stop
+            Move-Item -LiteralPath $temporary -Destination $workingPath -ErrorAction Stop
             $log.AppendText("$(T 'RecoveredTemp'): $originalName`r`n")
         }
     } catch {
@@ -581,6 +733,7 @@ function Complete-Mp3GainSequence([hashtable]$Operation) {
     $progressBar.Value=$progressBar.Maximum
     if($Operation.HadErrors) { $status.Text=(T 'FailedCode') -f $Operation.FirstErrorCode }
     else { $status.Text=T 'Complete' }
+    Remove-Mp3GainStaging $Operation
     $script:processTimer.Stop(); $global:PowerGainGUI_ActiveOperation=$null
     Set-UiBusy $false
 }
@@ -589,11 +742,12 @@ function Start-Mp3GainBatch([hashtable]$Operation) {
         $Operation.BatchIndex++
         $Operation.CurrentGroup=$Operation.Groups[$Operation.BatchIndex]
         $Operation.BatchFiles=[string[]]$Operation.CurrentGroup.Files
-        $Operation.CurrentFile=$null; $Operation.CurrentPercent=0
+        $Operation.CurrentFile=$null; $Operation.CurrentPercent=-1; $Operation.CurrentPhase='PhaseProcessing'
         $process=$null
         try {
             $psi=New-Object Diagnostics.ProcessStartInfo; $psi.FileName=$Operation.Executable
-            $commandArgs=@($Operation.ArgsForGain)+@($Operation.BatchFiles)
+            $Operation.BatchCommandFiles=@(foreach($file in $Operation.BatchFiles) { [string]$Operation.CommandPaths[$file] })
+            $commandArgs=@($Operation.ArgsForGain)+@($Operation.BatchCommandFiles)
             $psi.Arguments=(($commandArgs | ForEach-Object { Quote-Argument ([string]$_) }) -join ' ')
             $psi.UseShellExecute=$false; $psi.CreateNoWindow=$true; $psi.RedirectStandardOutput=$true; $psi.RedirectStandardError=$true
             $process=New-Object Diagnostics.Process; $process.StartInfo=$psi
@@ -635,18 +789,38 @@ function Finish-Mp3GainOperation([int]$ExitCode) {
     $operation=$global:PowerGainGUI_ActiveOperation
     if(-not $operation){return}
     if($operation.CancelRequested){Repair-Mp3GainTemporaryFile $operation}
-    $stdout=$operation.Stdout.Text.ToString(); $stderr=$operation.Stderr.Text.ToString()
+    $stdout=Restore-Mp3GainOutputPaths $operation.Stdout.Text.ToString() $operation
+    $stderr=Restore-Mp3GainOutputPaths $operation.Stderr.Text.ToString() $operation
     Parse-Mp3GainOutput $stdout $operation.BatchFiles $operation.OperationName
     if($operation.CancelRequested) {
+        foreach($file in $operation.BatchFiles) {
+            if(-not $operation.CompletedFiles.Contains($file) -or $operation.FileErrors.Contains($file)){continue}
+            if(-not (Commit-Mp3GainStagedFile $operation $file)) {
+                $operation.HadErrors=$true
+                if($null -eq $operation.FirstErrorCode){$operation.FirstErrorCode=1}
+                Set-GridValue $file 'Status' ((T 'ErrorCode') -f 1)
+            }
+        }
         foreach($file in $operation.Files) {
             if($operation.CompletedFiles.Contains($file)){continue}
             if([string]::Equals($file,$operation.CancelFile,[StringComparison]::OrdinalIgnoreCase)) { Set-GridValue $file 'Status' (T 'CancelledFile') }
             else { Set-GridValue $file 'Status' (T 'Pending') }
         }
-        $progressBar.Value=[math]::Min(($operation.CompletedFiles.Count*100)+$operation.CurrentPercent,$progressBar.Maximum - 1)
+        $cancelProgress=($operation.CompletedFiles.Count*100)+[math]::Max(0,$operation.CurrentPercent)
+        $progressBar.Value=[math]::Min($cancelProgress,$progressBar.Maximum - 1)
         $status.Text=T 'Cancelled'
     } elseif($ExitCode -eq 0) {
-        foreach($file in $operation.BatchFiles) { Complete-OperationFile $operation $file }
+        foreach($file in $operation.BatchFiles) {
+            if($operation.FileErrors.Contains($file)){continue}
+            if(-not (Commit-Mp3GainStagedFile $operation $file)) {
+                $operation.HadErrors=$true
+                if($null -eq $operation.FirstErrorCode){$operation.FirstErrorCode=1}
+                Set-GridValue $file 'Status' ((T 'ErrorCode') -f 1)
+                [void]$operation.CompletedFiles.Add($file)
+                continue
+            }
+            Complete-OperationFile $operation $file
+        }
     } else {
         $operation.HadErrors=$true
         if($null -eq $operation.FirstErrorCode) { $operation.FirstErrorCode=$ExitCode }
@@ -684,6 +858,7 @@ function Finish-Mp3GainOperation([int]$ExitCode) {
     try { $operation.Process.Dispose() } catch {}
     if($operation.CancelRequested) {
         $script:processTimer.Stop(); $global:PowerGainGUI_ActiveOperation=$null
+        Remove-Mp3GainStaging $operation
         Set-UiBusy $false
         return
     }
@@ -717,7 +892,9 @@ function Invoke-Mp3Gain([string[]]$ArgsForGain,[string]$OperationName,[System.Wi
     $files=@()
     if($OperationName -ne 'EngineHelp') {
         $albumOperation=$OperationName -in @('AnalyzeAlbum','ApplyAlbum')
-        if($albumOperation -and $albumByFolder.Checked -and $grid.SelectedRows.Count -gt 0) {
+        if($OperationName -in @('AnalyzeAllAlbum','ApplyAllTracks')) {
+            foreach($r in $grid.Rows){$files += [string]$r.Cells['File'].Value}
+        } elseif($albumOperation -and $albumByFolder.Checked -and $grid.SelectedRows.Count -gt 0) {
             $selectedFolderKeys=@{}
             foreach($r in $grid.SelectedRows) {
                 $selectedPath=[string]$r.Cells['File'].Value
@@ -738,7 +915,38 @@ function Invoke-Mp3Gain([string[]]$ArgsForGain,[string]$OperationName,[System.Wi
         }
     }
     $operationLabel=T $OperationName
-    if($OperationName -notin @('EngineHelp','AnalyzeTrack','AnalyzeAlbum','MaxAmplitude','CheckTags') -and [System.Windows.Forms.MessageBox]::Show("$(T 'Confirm')`r`n`r`n$operationLabel",(T 'ConfirmTitle'),[System.Windows.Forms.MessageBoxButtons]::YesNo,[System.Windows.Forms.MessageBoxIcon]::Question) -ne [System.Windows.Forms.DialogResult]::Yes){return}
+    if($OperationName -notin @('EngineHelp','AnalyzeTrack','AnalyzeAlbum','AnalyzeAllAlbum','MaxAmplitude','CheckTags') -and [System.Windows.Forms.MessageBox]::Show("$(T 'Confirm')`r`n`r`n$operationLabel",(T 'ConfirmTitle'),[System.Windows.Forms.MessageBoxButtons]::YesNo,[System.Windows.Forms.MessageBoxIcon]::Question) -ne [System.Windows.Forms.DialogResult]::Yes){return}
+    $commandPaths=@{}; $commandPathMap=@{}; $fileWorkPaths=@{}; $stagedFiles=@{}; $stagingDirectories=@(); $preserveStagingDirectories=@{}
+    $operationMayModify=$OperationName -in @('ApplyTrack','ApplyAlbum','ApplyAllTracks','Undo','Constant','ChannelGain','DeleteTags','RecalculateTags')
+    $fileIndex=0
+    foreach($file in $files) {
+        $commandPath=$null; $workingPath=$file
+        if(Test-Mp3GainAnsiPath $file) {
+            $commandPath=$file
+        } else {
+            if(-not $operationMayModify) { $commandPath=Get-Mp3GainCompatiblePath $file }
+            if(-not $commandPath) {
+                $fileIndex++
+                $staged=New-Mp3GainStagedFile $file $fileIndex
+                if($staged) {
+                    $stagingDirectories += [string]$staged.Directory
+                    $workingPath=[string]$staged.WorkingPath
+                    $commandPath=[string]$staged.CommandPath
+                    if($operationMayModify) { $stagedFiles[$file]=$workingPath }
+                }
+            }
+        }
+        if(-not $commandPath) {
+            Set-GridValue $file 'Status' (T 'Error')
+            [System.Windows.Forms.MessageBox]::Show(((T 'UnicodePathUnsupported') -f $file),(T 'Error'),[System.Windows.Forms.MessageBoxButtons]::OK,[System.Windows.Forms.MessageBoxIcon]::Error) | Out-Null
+            $status.Text=T 'Error'
+            foreach($directory in $stagingDirectories) { if([IO.Directory]::Exists($directory)){try{[IO.Directory]::Delete($directory,$true)}catch{}} }
+            return
+        }
+        $commandPaths[$file]=$commandPath
+        $commandPathMap[$commandPath]=$file
+        $fileWorkPaths[$file]=$workingPath
+    }
     $groups=New-Object 'System.Collections.Generic.List[object]'
     if($OperationName -in @('AnalyzeAlbum','ApplyAlbum') -and $albumByFolder.Checked) {
         $folderMap=@{}; $folderOrder=New-Object 'System.Collections.Generic.List[string]'
@@ -761,9 +969,9 @@ function Invoke-Mp3Gain([string[]]$ArgsForGain,[string]$OperationName,[System.Wi
         $groups.Add(@{Name=''; Files=[string[]]$files})
     }
     $global:PowerGainGUI_ActiveOperation=@{
-        Process=$null; Executable=$exe; ArgsForGain=[string[]]$ArgsForGain; Files=[string[]]$files; Groups=[object[]]$groups.ToArray(); BatchIndex=-1; BatchFiles=[string[]]@(); CurrentGroup=$null
+        Process=$null; Executable=$exe; ArgsForGain=[string[]]$ArgsForGain; Files=[string[]]$files; CommandPaths=$commandPaths; CommandPathMap=$commandPathMap; FileWorkPaths=$fileWorkPaths; StagedFiles=$stagedFiles; StagingDirectories=[string[]]$stagingDirectories; PreserveStagingDirectories=$preserveStagingDirectories; Groups=[object[]]$groups.ToArray(); BatchIndex=-1; BatchFiles=[string[]]@(); BatchCommandFiles=[string[]]@(); CurrentGroup=$null
         Label=$operationLabel; OperationName=$OperationName; ActionButton=$ActionButton; CancelRequested=$false; CancelFile=$null
-        CompletedFiles=[System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase); CurrentFile=$null; CurrentPercent=0
+        CompletedFiles=[System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase); FileErrors=[System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase); CurrentFile=$null; CurrentPercent=-1; CurrentPhase='PhaseProcessing'
         Stdout=$null; Stderr=$null; HadErrors=$false; FirstErrorCode=$null
     }
     $progressBar.Minimum=0; $progressBar.Maximum=[math]::Max(1,($files.Count*100)+100); $progressBar.Value=0
@@ -782,6 +990,7 @@ $form.Add_FormClosing({
 $startupMp3GainPath=Find-Mp3GainPath
 Write-Mp3GainEngineInfo $startupMp3GainPath
 if($startupMp3GainPath -or -not (Test-Path -LiteralPath $script:settingsFile -PathType Leaf)){Save-AppSettings}
+Update-LoadedFileCountLog -Force
 [void]$form.ShowDialog()
 Remove-Variable -Name PowerGainGUI_ActiveOperation -Scope Global -ErrorAction SilentlyContinue
 Remove-Variable -Name MP3GainGUI_State -Scope Global -ErrorAction SilentlyContinue
