@@ -3,7 +3,9 @@
 ==================================================
 
 ENGLISH
+
 PowerGain-GUI v0.15
+
 A PowerShell GUI for mp3gain.exe, created with help from ChatGPT.
 
 I created this GUI because my copy of MP3Gain GUI stopped working, even after I downloaded it again. This project is the result of that effort, with help from ChatGPT.
@@ -25,7 +27,9 @@ PowerGain-GUI lets you:
 ==================================================
 
 FRANÇAIS
+
 PowerGain-GUI v0.15
+
 Une interface graphique PowerShell pour mp3gain.exe, créée avec l’aide de ChatGPT.
 
 J’ai créé cette interface parce que ma version de MP3Gain GUI ne fonctionnait plus, même après l’avoir retéléchargée. Ce projet est le résultat de ce travail réalisé avec l’aide de ChatGPT.
