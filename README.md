@@ -1,4 +1,4 @@
-# PowerGain-GUI-Powershell
+# PowerGain-GUI-Powershell - MP3GAIN GUI
 
 ==================================================
 
