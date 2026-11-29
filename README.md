@@ -51,6 +51,8 @@ PowerGain-GUI permet de :
 
 Screenshots 
 
-<img width="1186" height="813" alt="image" src="https://github.com/user-attachments/assets/c41f6fd0-4c81-4745-b022-8e8eb444d43b" />
+screenshot updated with v0.15
+<img width="1186" height="813" alt="image" src="https://github.com/user-attachments/assets/7211a54c-460a-4253-ad20-a7b294ab4508" />
+
 
 
