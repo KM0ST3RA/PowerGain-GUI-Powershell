@@ -2,15 +2,15 @@
 <#
 .SYNOPSIS Interface Windows PowerShell pour MP3Gain.
 .DESCRIPTION MP3Gain effectue les analyses et modifie les fichiers MP3 sans réencodage.
-.VERSION 0.15 - 2026-11
+.VERSION 0.16 - 2026-11
 #>
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName Microsoft.VisualBasic
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $global:MP3GainGUI_State=@{Language='en'; About=@{
-    fr="PowerGain-GUI`r`nInterface de réglage du gain des fichiers MP3.`r`n`r`nCréée avec l'aide ChatGPT par KM0ST3RA.`r`n`r`nVersion 0.15 - 2026-11"
-    en="PowerGain-GUI`r`nMP3 file gain adjustment interface.`r`n`r`nCreated with ChatGPT by KM0ST3RA.`r`n`r`nVersion 0.15 - 2026-11"
+    fr="PowerGain-GUI`r`nInterface de réglage du gain des fichiers MP3.`r`n`r`nCréée avec l'aide ChatGPT par KM0ST3RA.`r`n`r`nVersion 0.16 - 2026-11"
+    en="PowerGain-GUI`r`nMP3 file gain adjustment interface.`r`n`r`nCreated with ChatGPT by KM0ST3RA.`r`n`r`nVersion 0.16 - 2026-11"
 }; Texts=@{
     fr=@{
         Title='PowerGain-GUI - contrôle du volume MP3'; File='Fichier MP3'; Volume='Volume (dB)'; TrackGain='Gain piste (dB)'; AlbumGain='Gain album (dB)'; Peak='Amplitude max.'; Mp3Steps='Gain MP3 (pas)'; Clipping='Écrêtage'; State='État'
@@ -33,6 +33,16 @@ $global:MP3GainGUI_State=@{Language='en'; About=@{
         Executing='Running MP3Gain:'; NoOutput='MP3Gain returned no details.'; Messages='Messages'; Complete='Operation complete. See the log for details.'; FailedCode='MP3Gain returned exit code {0}. See the log.'; LaunchFailed='Could not start MP3Gain.'; Error='Error';
     }
 }}
+$global:MP3GainGUI_State.Texts['fr']['EngineChoiceTitle']='mp3gain.exe introuvable'
+$global:MP3GainGUI_State.Texts['fr']['EngineChoicePrompt']='Que souhaitez-vous faire ?'
+$global:MP3GainGUI_State.Texts['fr']['BrowseEngine']='Rechercher le fichier...'
+$global:MP3GainGUI_State.Texts['fr']['DownloadEngine']='Télécharger MP3Gain...'
+$global:MP3GainGUI_State.Texts['fr']['DownloadOpened']='Page de téléchargement de MP3Gain ouverte.'
+$global:MP3GainGUI_State.Texts['en']['EngineChoiceTitle']='mp3gain.exe not found'
+$global:MP3GainGUI_State.Texts['en']['EngineChoicePrompt']='What would you like to do?'
+$global:MP3GainGUI_State.Texts['en']['BrowseEngine']='Browse for file...'
+$global:MP3GainGUI_State.Texts['en']['DownloadEngine']='Download MP3Gain...'
+$global:MP3GainGUI_State.Texts['en']['DownloadOpened']='MP3Gain download page opened.'
 function T([string]$Key) {
     $state=$global:MP3GainGUI_State
     if($null -eq $state -or $null -eq $state.Texts){return $Key}
@@ -228,10 +238,49 @@ function Find-Mp3GainPath {
     }
     return $null
 }
-function Get-Mp3GainPath {
+function Show-MissingEngineChoice {
+    $dialog=New-Object System.Windows.Forms.Form
+    $dialog.Text=T 'EngineChoiceTitle'; $dialog.StartPosition='CenterParent'; $dialog.FormBorderStyle='FixedDialog'
+    $dialog.MaximizeBox=$false; $dialog.MinimizeBox=$false; $dialog.ShowInTaskbar=$false; $dialog.ClientSize=New-Object Drawing.Size(495,112)
+    $dialog.Font=$form.Font
+    $prompt=New-Object System.Windows.Forms.Label
+    $prompt.Text=T 'EngineChoicePrompt'; $prompt.Location=New-Object Drawing.Point(12,8); $prompt.Size=New-Object Drawing.Size(470,26)
+    [void]$dialog.Controls.Add($prompt)
+    $downloadUrl=New-Object System.Windows.Forms.Label
+    $downloadUrl.Text='mp3gain.sourceforge.net'; $downloadUrl.Location=New-Object Drawing.Point(172,36); $downloadUrl.Size=New-Object Drawing.Size(165,20)
+    $downloadUrl.TextAlign=[System.Drawing.ContentAlignment]::MiddleCenter; $downloadUrl.ForeColor=[System.Drawing.Color]::Blue
+    $downloadUrl.Font=New-Object System.Drawing.Font($dialog.Font,[System.Drawing.FontStyle]::Underline)
+    [void]$dialog.Controls.Add($downloadUrl)
+    $browse=New-Object System.Windows.Forms.Button
+    $browse.Text=T 'BrowseEngine'; $browse.Location=New-Object Drawing.Point(12,62); $browse.Size=New-Object Drawing.Size(148,30); $browse.DialogResult=[System.Windows.Forms.DialogResult]::Yes
+    [void]$dialog.Controls.Add($browse)
+    $download=New-Object System.Windows.Forms.Button
+    $download.Text=T 'DownloadEngine'; $download.Location=New-Object Drawing.Point(172,62); $download.Size=New-Object Drawing.Size(165,30); $download.DialogResult=[System.Windows.Forms.DialogResult]::No
+    [void]$dialog.Controls.Add($download)
+    $cancel=New-Object System.Windows.Forms.Button
+    $cancel.Text=T 'Cancel'; $cancel.Location=New-Object Drawing.Point(349,62); $cancel.Size=New-Object Drawing.Size(134,30); $cancel.DialogResult=[System.Windows.Forms.DialogResult]::Cancel
+    [void]$dialog.Controls.Add($cancel)
+    $dialog.AcceptButton=$browse; $dialog.CancelButton=$cancel
+    try {
+        $result=$dialog.ShowDialog($form)
+        if($result -eq [System.Windows.Forms.DialogResult]::Yes){return 'Browse'}
+        if($result -eq [System.Windows.Forms.DialogResult]::No){return 'Download'}
+        return 'Cancel'
+    } finally { $dialog.Dispose() }
+}
+function Get-Mp3GainPath([switch]$ForHelp) {
     if($script:mp3GainPath -and (Test-Path -LiteralPath $script:mp3GainPath -PathType Leaf)){return $script:mp3GainPath}
     $found=Find-Mp3GainPath
     if($found){$script:mp3GainPath=$found; Write-Mp3GainEngineInfo $found; Save-AppSettings; return $found}
+    if($ForHelp) {
+        $choice=Show-MissingEngineChoice
+        if($choice -eq 'Download') {
+            try { Start-Process 'https://mp3gain.sourceforge.net/download.php'; $script:mp3GainHelpAction='Download' }
+            catch { $script:mp3GainHelpAction='Error'; $log.AppendText("$(T 'Error'): $($_.Exception.Message)`r`n") }
+            return $null
+        }
+        if($choice -ne 'Browse'){return $null}
+    }
     $pick = New-Object System.Windows.Forms.OpenFileDialog
     $pick.Title = T 'SelectMp3'
     $pick.Filter = T 'Mp3Filter'
@@ -888,7 +937,14 @@ function Update-Mp3GainOperation {
 }
 function Invoke-Mp3Gain([string[]]$ArgsForGain,[string]$OperationName,[System.Windows.Forms.Button]$ActionButton) {
     if($OperationName -ne 'EngineHelp' -and $grid.Rows.Count -eq 0){[System.Windows.Forms.MessageBox]::Show((T 'AddFirst'),(T 'Title')) | Out-Null; return}
-    $exe=Get-Mp3GainPath; if(-not $exe){$status.Text=T 'EngineMissing'; return}
+    $script:mp3GainHelpAction='None'
+    if($OperationName -eq 'EngineHelp'){$exe=Get-Mp3GainPath -ForHelp}else{$exe=Get-Mp3GainPath}
+    if(-not $exe) {
+        if($OperationName -eq 'EngineHelp' -and $script:mp3GainHelpAction -eq 'Download'){$status.Text=T 'DownloadOpened'}
+        elseif($OperationName -eq 'EngineHelp' -and $script:mp3GainHelpAction -eq 'Error'){$status.Text=T 'LaunchFailed'}
+        else{$status.Text=T 'EngineMissing'}
+        return
+    }
     $files=@()
     if($OperationName -ne 'EngineHelp') {
         $albumOperation=$OperationName -in @('AnalyzeAlbum','ApplyAlbum')
