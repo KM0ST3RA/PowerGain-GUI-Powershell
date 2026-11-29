@@ -50,7 +50,7 @@ PowerGain-GUI permet de :
 
 ==================================================
 
-Tested with mp3gain.exe version 1.5.0.2 (source [sourceforge - MP3GAIN](https://sourceforge.net/projects/mp3gain/)).
+Tested with mp3gain.exe version 1.5.0.2 (source [sourceforge - MP3GAIN](https://sourceforge.net/projects/mp3gain/) / [MP3GAIN](https://mp3gain.sourceforge.net/download.php)).
 
 ==================================================
 
